@@ -13,3 +13,15 @@ body {
 input[type=range] { accent-color: #38bdf8; }
 .scroll-thin::-webkit-scrollbar { width: 6px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148,178,210,.25); border-radius: 3px; }
+
+/* Mastery Face palette */
+@theme {
+  --color-midnight: #0B1422;
+  --color-deep: #142338;
+  --color-gold: #D7B77C;
+  --color-slateblue: #23354B;
+  --color-pearl: #F3F4F6;
+}
+.studio-stage canvas { image-rendering: auto; }
+@keyframes rec-pulse { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+.rec-dot { animation: rec-pulse 1.2s ease-in-out infinite; }
