@@ -1,0 +1,263 @@
+{
+ "course": {
+  "id": "roundblock-smas-pexia",
+  "title": "Método RoundBlock SMAS-Pexia®",
+  "subtitle": "Curso de Especialização em Facelift de Plano Profundo",
+  "description": "Estrutura de 5 módulos derivada do documento curricular do professor. A distribuição das 30 aulas e suas durações é o planejamento inicial editável.",
+  "language": "pt-BR",
+  "version": 1,
+  "professor": "Prof. Dr. Marcelo Policarpo de Souza Assis"
+ },
+ "modules": [
+  {
+   "id": "m1",
+   "order": 1,
+   "title": "FUNDAMENTOS ANATÔMICOS E ENVELHECIMENTO FACIAL",
+   "plannedDuration": 300,
+   "lessons": [
+    {
+     "id": "l01",
+     "number": 1,
+     "title": "Anatomia facial em camadas",
+     "plannedDuration": 40,
+     "format": "Professor + Atlas 3D"
+    },
+    {
+     "id": "l02",
+     "number": 2,
+     "title": "SMAS: anatomia, função e aplicação cirúrgica",
+     "plannedDuration": 50,
+     "format": "Professor + Atlas 3D"
+    },
+    {
+     "id": "l03",
+     "number": 3,
+     "title": "Músculos da mímica facial e platisma",
+     "plannedDuration": 40,
+     "format": "Professor + Atlas 3D"
+    },
+    {
+     "id": "l04",
+     "number": 4,
+     "title": "Nervo facial e zonas de risco",
+     "plannedDuration": 50,
+     "format": "Atlas 3D + Anotações"
+    },
+    {
+     "id": "l05",
+     "number": 5,
+     "title": "Vascularização e segurança cirúrgica",
+     "plannedDuration": 40,
+     "format": "Atlas 3D"
+    },
+    {
+     "id": "l06",
+     "number": 6,
+     "title": "Fisiologia do envelhecimento facial",
+     "plannedDuration": 35,
+     "format": "Atlas 3D + Slides"
+    },
+    {
+     "id": "l07",
+     "number": 7,
+     "title": "Demonstração anatômica em cadáver",
+     "plannedDuration": 45,
+     "format": "Vídeo prático comentado"
+    }
+   ]
+  },
+  {
+   "id": "m2",
+   "order": 2,
+   "title": "AVALIAÇÃO E PLANEJAMENTO CIRÚRGICO",
+   "plannedDuration": 180,
+   "lessons": [
+    {
+     "id": "l08",
+     "number": 8,
+     "title": "Consulta e gestão de expectativas",
+     "plannedDuration": 35,
+     "format": "Professor + Slides"
+    },
+    {
+     "id": "l09",
+     "number": 9,
+     "title": "Análise facial sistematizada",
+     "plannedDuration": 40,
+     "format": "Professor + Casos clínicos"
+    },
+    {
+     "id": "l10",
+     "number": 10,
+     "title": "Indicações e contraindicações",
+     "plannedDuration": 35,
+     "format": "Professor + Slides"
+    },
+    {
+     "id": "l11",
+     "number": 11,
+     "title": "Planejamento anestésico",
+     "plannedDuration": 35,
+     "format": "Professor + Slides"
+    },
+    {
+     "id": "l12",
+     "number": 12,
+     "title": "Preparo e planejamento pré-operatório",
+     "plannedDuration": 35,
+     "format": "Professor + Casos clínicos"
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "order": 3,
+   "title": "TÉCNICA ROUNDBLOCK SMAS-PEXIA",
+   "plannedDuration": 480,
+   "lessons": [
+    {
+     "id": "l13",
+     "number": 13,
+     "title": "Princípios e fundamentos da técnica RoundBlock",
+     "plannedDuration": 40,
+     "format": "Professor + Atlas 3D"
+    },
+    {
+     "id": "l14",
+     "number": 14,
+     "title": "Marcação e planejamento cirúrgico",
+     "plannedDuration": 45,
+     "format": "Atlas 3D + Imagens"
+    },
+    {
+     "id": "l15",
+     "number": 15,
+     "title": "Infiltração e início da dissecção",
+     "plannedDuration": 40,
+     "format": "Vídeo cirúrgico comentado"
+    },
+    {
+     "id": "l16",
+     "number": 16,
+     "title": "Descolamento do retalho",
+     "plannedDuration": 50,
+     "format": "Atlas 3D + Vídeo cirúrgico"
+    },
+    {
+     "id": "l17",
+     "number": 17,
+     "title": "Sutura RoundBlock e vetores de tração",
+     "plannedDuration": 60,
+     "format": "Atlas 3D + Anotações cirúrgicas"
+    },
+    {
+     "id": "l18",
+     "number": 18,
+     "title": "SMAS-Pexia cervical e abordagem do platisma",
+     "plannedDuration": 50,
+     "format": "Atlas 3D + Vídeo cirúrgico"
+    },
+    {
+     "id": "l19",
+     "number": 19,
+     "title": "Fechamento cirúrgico",
+     "plannedDuration": 40,
+     "format": "Vídeo cirúrgico"
+    },
+    {
+     "id": "l20",
+     "number": 20,
+     "title": "Curativos e finalização",
+     "plannedDuration": 25,
+     "format": "Vídeo cirúrgico"
+    },
+    {
+     "id": "l21",
+     "number": 21,
+     "title": "Cirurgia ao vivo comentada",
+     "plannedDuration": 130,
+     "format": "Cirurgia integral comentada"
+    }
+   ]
+  },
+  {
+   "id": "m4",
+   "order": 4,
+   "title": "COMPLICAÇÕES E REVISÕES",
+   "plannedDuration": 240,
+   "lessons": [
+    {
+     "id": "l22",
+     "number": 22,
+     "title": "Hematoma: prevenção e tratamento",
+     "plannedDuration": 45,
+     "format": "Professor + Casos clínicos"
+    },
+    {
+     "id": "l23",
+     "number": 23,
+     "title": "Lesões nervosas e neuropraxias",
+     "plannedDuration": 50,
+     "format": "Atlas 3D + Casos clínicos"
+    },
+    {
+     "id": "l24",
+     "number": 24,
+     "title": "Necrose, alopecia e cicatrizes",
+     "plannedDuration": 45,
+     "format": "Casos clínicos"
+    },
+    {
+     "id": "l25",
+     "number": 25,
+     "title": "Correção de resultados insatisfatórios",
+     "plannedDuration": 45,
+     "format": "Casos clínicos"
+    },
+    {
+     "id": "l26",
+     "number": 26,
+     "title": "Revisões cirúrgicas",
+     "plannedDuration": 55,
+     "format": "Vídeo cirúrgico comentado"
+    }
+   ]
+  },
+  {
+   "id": "m5",
+   "order": 5,
+   "title": "PÓS-OPERATÓRIO E RESULTADOS",
+   "plannedDuration": 240,
+   "lessons": [
+    {
+     "id": "l27",
+     "number": 27,
+     "title": "Protocolo de recuperação pós-operatória",
+     "plannedDuration": 40,
+     "format": "Professor + Slides"
+    },
+    {
+     "id": "l28",
+     "number": 28,
+     "title": "Avaliação e documentação dos resultados",
+     "plannedDuration": 45,
+     "format": "Professor + Fotografias clínicas autorizadas"
+    },
+    {
+     "id": "l29",
+     "number": 29,
+     "title": "Procedimentos combinados",
+     "plannedDuration": 65,
+     "format": "Atlas 3D + Vídeos"
+    },
+    {
+     "id": "l30",
+     "number": 30,
+     "title": "Masterclass: discussão de casos complexos",
+     "plannedDuration": 90,
+     "format": "Masterclass interativa"
+    }
+   ]
+  }
+ ]
+}
