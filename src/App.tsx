@@ -275,7 +275,7 @@ export default function App() {
   const meshes = useAtlas((s) => s.meshes)
   const hoverInfo = meshes.find((m) => m.id === hovered)
   return (
-    <div className="fixed inset-0 overflow-hidden">
+    <div className="absolute inset-0 overflow-hidden">
       <div className="absolute inset-0"><Viewer /></div>
       <Loader />
 
