@@ -9,7 +9,6 @@ export default function Studio() {
   const [mic, setMic] = useState(true)
   const [recording, setRecording] = useState(false)
   const [error, setError] = useState('')
-  const [notes, setNotes] = useState('')
   const [draw, setDraw] = useState(false)
   const [ink, setInk] = useState('#e8bb64')
   const video = useRef<HTMLVideoElement>(null)
@@ -57,6 +56,7 @@ export default function Studio() {
     try {
       setError('')
       display=await navigator.mediaDevices.getDisplayMedia({video:{width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}},audio:false})
+      if (display.getVideoTracks()[0]?.getSettings().displaySurface !== 'browser') { throw new Error('Select the studio browser tab only.'); }
       capture.current=display
       const combined=new MediaStream([...display.getVideoTracks(),...stream.current.getAudioTracks()])
       const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))
@@ -97,7 +97,7 @@ export default function Studio() {
   return <main className="flex h-full min-h-0 flex-col bg-[#0b1422] text-slate-100">
     <header className="flex flex-wrap items-center gap-2 border-b border-white/10 p-3">
       <div className="mr-auto"><h1 className="font-semibold tracking-widest text-[#d7b77c]">MASTERY FACE</h1><p className="text-xs text-slate-400">Virtual Teaching Studio · Round-Block SMAS-Pexia</p></div>
-      <a className={btn} href="./">Atlas home</a>
+      <a className={btn} href={new URL("./", document.baseURI).href}>Atlas home</a>
       <button className={btn} disabled={recording} onClick={toggleCamera}>{camera?'Camera off':'Camera on'}</button>
       <button className={btn} onClick={toggleMic}>{mic?'Mute mic':'Unmute mic'}</button>
       <select aria-label="Presentation layout" className={btn+' bg-[#142338]'} value={layout} onChange={e=>setLayout(e.target.value as Layout)}>
@@ -124,10 +124,9 @@ export default function Studio() {
       <button className={btn} onClick={()=>setDraw(!draw)}>{draw?'Return to anatomy':'Draw'}</button>
       <input type="color" aria-label="Drawing color" value={ink} onChange={e=>setInk(e.target.value)}/>
       <button className={btn} onClick={()=>board.current?.getContext('2d')?.clearRect(0,0,1920,1080)}>Clear drawings</button>
-      <button className={btn} onClick={()=>window.open('?teleprompter=1','mastery-notes','popup,width=650,height=450')}>Private teleprompter window</button>
+      <button className={btn} onClick={()=>window.open(new URL('?teleprompter=1', window.location.href).href,'mastery-notes','popup,width=650,height=450')}>Private teleprompter window</button>
       <span className="text-xs text-slate-400">Record: select this browser tab, not the entire screen. Educational prototype.</span>
     </footer>
-    <textarea aria-label="Private notes" className="hidden" value={notes} onChange={e=>setNotes(e.target.value)}/>
   </main>
 }
 export function Teleprompter() {
