@@ -28,6 +28,10 @@ export const registry = {
   markers: [] as AtlasMesh[],
   headCenter: new THREE.Vector3(),
   root: null as THREE.Object3D | null,
+  /** set by <RegistryBridge/>: used by the studio (presets, recording compositor) */
+  camera: null as THREE.Camera | null,
+  controls: null as OrbitControlsImpl | null,
+  canvas: null as HTMLCanvasElement | null,
 }
 const uTime = { value: 0 }
 
@@ -311,6 +315,27 @@ function CameraRig({ controls }: { controls: React.RefObject<OrbitControlsImpl |
   return null
 }
 
+/** exposes camera, controls and the WebGL canvas to code outside the R3F tree; restores state after context loss */
+function RegistryBridge({ controls, onContextLost }: { controls: React.RefObject<OrbitControlsImpl | null>; onContextLost?: (lost: boolean) => void }) {
+  const { camera, gl } = useThree()
+  useEffect(() => {
+    registry.camera = camera
+    registry.canvas = gl.domElement
+    registry.controls = controls.current
+    const el = gl.domElement
+    const lost = (e: Event) => { e.preventDefault(); onContextLost?.(true) }
+    const restored = () => onContextLost?.(false)
+    el.addEventListener('webglcontextlost', lost)
+    el.addEventListener('webglcontextrestored', restored)
+    return () => {
+      el.removeEventListener('webglcontextlost', lost)
+      el.removeEventListener('webglcontextrestored', restored)
+      if (registry.canvas === el) { registry.canvas = null; registry.camera = null; registry.controls = null }
+    }
+  }, [camera, gl, controls, onContextLost])
+  return null
+}
+
 function FpsProbe() {
   const acc = useRef({ frames: 0, t: 0 })
   useFrame((_, dt) => {
@@ -327,7 +352,13 @@ function FpsProbe() {
   return null
 }
 
-export default function Viewer() {
+export interface ViewerProps {
+  /** required when the canvas is read by the recording compositor (drawImage of a WebGL canvas) */
+  preserveDrawingBuffer?: boolean
+  onContextLost?: (lost: boolean) => void
+}
+
+export default function Viewer({ preserveDrawingBuffer = false, onContextLost }: ViewerProps = {}) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   const quality = useAtlas((s) => s.quality)
   const autoRotate = useAtlas((s) => s.autoRotate)
@@ -340,7 +371,7 @@ export default function Viewer() {
     <Canvas
       camera={{ position: start.toArray(), fov: 35, near: 0.01, far: 20 }}
       dpr={[1, maxDpr]}
-      gl={{ antialias: !high, alpha: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      gl={{ antialias: !high, alpha: true, preserveDrawingBuffer, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
       onPointerDown={() => useAtlas.getState().autoRotate && useAtlas.getState().setAutoRotate(false)}
       onPointerMissed={(e) => { if (e.type === 'click') useAtlas.getState().select(null) }}
     >
@@ -362,6 +393,7 @@ export default function Viewer() {
       </Suspense>
       <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} minDistance={0.12} maxDistance={2} rotateSpeed={0.8} autoRotate={autoRotate} autoRotateSpeed={0.7} />
       <CameraRig controls={controls} />
+      <RegistryBridge controls={controls} onContextLost={onContextLost} />
       <FpsProbe />
       {high && (
         <EffectComposer multisampling={4} autoClear={false}>

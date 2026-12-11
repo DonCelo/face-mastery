@@ -1,43 +1,94 @@
-# Human Atlas 3D — Head & Face prototype
+# Mastery Face · Anatomy 3D & Virtual Teaching Studio
 
-Interactive 3D head/face anatomy viewer (React + TypeScript + Vite, three.js, @react-three/fiber, drei, Zustand, Tailwind). No backend.
+Interactive 3D head/face anatomy atlas (React + TypeScript + Vite, three.js, @react-three/fiber, drei, Zustand, Tailwind) plus the
+**Mastery Face Virtual Teaching Studio**: a local-first recording studio to produce the course
+**Método RoundBlock SMAS-Pexia® · Curso de Especialização em Facelift de Plano Profundo** (Prof. Dr. Marcelo Policarpo de Souza Assis).
+No backend: all course data, scripts, recordings and materials stay in the browser (IndexedDB).
 
+## Routes
+| Route | Page |
+|---|---|
+| `/` | Original anatomy atlas (unchanged features) |
+| `/studio` | Virtual Teaching Studio (`?lesson=l01` loads a lesson) |
+| `/studio/dashboard` | Dashboard (stats, progress, list / cards / Kanban) |
+| `/studio/course` | Curriculum editor (drag and drop, duplicate, archive, CSV/JSON export, versions) |
+| `/studio/course/modules`, `/studio/course/modules/:moduleId` | Modules |
+| `/studio/course/lesson/:id` | Lesson environment (overview, script, anatomy, slides, references, videos, cases, recordings, notes) |
+| `/studio/course/progress` | Production progress |
+| `/studio/library` | Recording library |
+| `/studio/editor` | Basic editor (chapters, cover, real in/out trim export) |
+| `/studio/teleprompter` | Teleprompter (`?window=1` independent window) |
+| `/studio/assets` | Didactic materials |
+| `/studio/references` | Scientific references |
+| `/studio/settings` | Identity, logos, recording defaults, shortcuts, privacy |
+
+Legacy links `?studio=1` and `?teleprompter=1` redirect to the new routes.
+
+## How recording works
+- The 16:9 stage is a canvas composed every frame at the chosen resolution (720p / 1080p / 4K) from: background, live WebGL atlas,
+  camera, media, 2D annotations and institutional branding. `canvas.captureStream()` + Web Audio mix (microphone + imported video audio)
+  feed `MediaRecorder`. Menus, panels and the teleprompter are not sources, so they can never appear in the recording.
+- Chunks are written to IndexedDB every second (low RAM, crash recovery). Pause/resume use the native MediaRecorder API; the real
+  duration (pauses excluded) is stored and written into the WebM header. The real file resolution is read back from the video.
+- Alternative mode: tab capture with `getDisplayMedia` (the user must pick a browser tab; the whole screen is refused).
+- Long lessons (e.g. Aula 21, 130 min) are recorded in segments; a reminder suggests a new segment after N minutes (Settings).
+
+## Atlas features (preserved)
 - Rotate / zoom / pan, view presets (front, left, right, back, top, ¾)
-- 6 layers (skin, muscles, eyes & glands, vessels, nerves, bones & teeth) with toggle + opacity slider
-- Click a structure → highlight + info panel (name, Latin/TA name, summary; origin, insertion, innervation, action for muscles)
-- Isolate / isolate both sides / hide / show hidden / reset, search, focus
-- **v2**: facial nerve (CN VII) split into clickable pieces per side — root & trunk, temporal, zygomatic, buccal,
-  marginal mandibular, cervical (+ chorda tympani, a separate source mesh). Z-Anatomy has no separate branch meshes,
-  so the pieces are a geometric split of the source mesh (`split_facial()` in `pipeline/build_glb.py`); boundaries are approximate.
-  Trunk → "Highlight all branches" (pulsing glow + travelling nerve-impulse shader).
-- **v2 detail**: brain & dura layer (hemispheres, cerebellum, brainstem, corpus callosum, falx), tongue + extrinsic
-  tongue muscles, frontal/sphenoidal sinuses + ethmoidal cells, nasolacrimal apparatus, sublingual gland, more arteries,
-  veins and dural venous sinuses; muscle origin (red) / insertion (blue) attachment markers from Z-Anatomy;
-  blood supply, nerve supply and clinical notes in the info panel.
-- **v2 lively**: auto-rotate + idle breathing, smooth fly-to on select, outline + glow on selection, floating 3D label
-  with leader line, animated explode slider, physical materials + SSAO (N8AO), 8 facial-expression demos
-  (muscles glow, nerve branches pulse), High/Lite quality toggle (Lite auto on small/low-core devices, `?quality=lite|high`).
+- 7 layers (skin, muscles, eyes & glands, vessels, nerves, bones & teeth, brain) with toggle + opacity
+- Click a structure → highlight + info panel; isolate / isolate both sides / hide / show hidden / reset, search, focus
+- Facial nerve (CN VII) split into clickable pieces per side (root & trunk, temporal, zygomatic, buccal, marginal mandibular, cervical,
+  + chorda tympani). Z-Anatomy has no separate branch meshes, so the pieces are a **geometric split** of the source mesh
+  (`split_facial()` in `pipeline/build_glb.py`); **boundaries are approximate**.
+- Muscle origin/insertion markers, explode slider, auto-rotate, 8 facial-expression demos, High/Lite quality.
+- The studio reuses the same `Viewer` (one WebGL context, works at any container size) with `preserveDrawingBuffer` for compositing,
+  and handles WebGL context loss.
+
+See `docs/anatomy-inventory.md` (`npm run inventory`) for the mesh inventory and the gap analysis (SMAS, fat compartments,
+retaining ligaments, fasciae, spaces, planes and danger zones are **absent** and are not simulated).
 
 ## Data
-- `public/models/head.glb` — ~410 meshes (327 with anatomy IDs, left/right kept separate, plus attachment markers), Draco-compressed (~3.4 MB, ~940k triangles).
-- `public/models/head-lite.glb` — simplified version for the Lite quality setting (~2.0 MB, ~424k triangles).
-  Facial-nerve pieces have extras `group: "nerve.facial_nerve"`; markers have `markerFor`, `markerType` (origin/insertion).
-  Every glTF node carries `extras` with a stable anatomical ID (`anatomyId`, e.g. `muscle.zygomaticus_major.l`),
-  `structureId` (side-independent), `layer`, `side`, `sourceNames`. The app never relies on three.js UUIDs.
+- `public/models/head.glb` — ~410 meshes (327 with anatomy IDs, left/right separate, plus attachment markers), Draco (~3.4 MB).
+- `public/models/head-lite.glb` — simplified version for Lite quality (~2.0 MB).
+  Every glTF node carries `extras` with a stable anatomical ID (`anatomyId`, e.g. `muscle.zygomaticus_major.l`), `structureId`,
+  `layer`, `side`, `sourceNames`. The app never relies on three.js UUIDs.
 - `src/data/structures.json` — static content keyed by `structureId`.
+- `src/course/data/course-curriculum.json` — the 5 modules / 30 lessons / 1,440 min initial curriculum (editable in the app).
+
+## Development
+```bash
+npm ci
+npm run dev           # http://localhost:5173/ and /studio/dashboard
+npm run typecheck     # tsc -b
+npm run lint          # oxlint
+npm test              # vitest unit/integration tests
+npm run test:e2e      # Playwright, Chrome with simulated camera/microphone (CHROME_PATH or channel chrome)
+npm run build         # dist/ for root hosting
+npm run build:pages   # dist/ for https://<user>.github.io/face-mastery/
+```
+
+## Deploy
+- **GitHub Pages**: `.github/workflows/ci.yml` runs typecheck, lint, tests and build, then deploys with `actions/deploy-pages`
+  on pushes to `main`. In the repository settings, Pages → Source must be **GitHub Actions**. The build copies `index.html` to every
+  route folder and to `404.html` so deep links work.
+- **Hostinger / Apache**: `npm run build` (or `BASE_PATH=/subfolder/ npm run build`) and upload `dist/` (includes `.htaccess` with
+  SPA rewrite, HTTPS redirect and `.glb`/`.wasm` MIME types). Camera and microphone require HTTPS.
+- **Vercel**: `vercel.json` rewrites routes to `index.html`.
 
 ## Pipeline (`pipeline/`)
 1. Download Z-Anatomy FBX files (https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX).
-2. `blender -b -P pipeline/build_glb.py -- head_raw.glb` (structure list in `pipeline/config.py`; applies transforms,
-   subdivides skin, decimates heavy meshes, writes extras).
+2. `blender -b -P pipeline/build_glb.py -- head_raw.glb` (structure list in `pipeline/config.py`).
 3. `gltf-transform weld head_raw.glb w.glb && gltf-transform draco w.glb public/models/head.glb`
    Lite: `gltf-transform simplify w.glb lo.glb --ratio 0.4 --error 0.004 && gltf-transform draco lo.glb public/models/head-lite.glb`
 4. `python pipeline/content.py` regenerates `src/data/structures.json`.
 
-## Deploy
-GitHub Pages from the `gh-pages` branch (Vite `base: './'`): `npm run build && touch dist/.nojekyll`, then push `dist/` to `gh-pages`.
-Live: https://dannysyed.github.io/human-atlas-face/
-
 ## Licence / attribution
-3D models: **Z-Anatomy** (based on BodyParts3D, © DBCLS), **CC BY-SA 4.0**. The derived `head.glb` is shared under
-CC BY-SA 4.0 (see `public/models/ATTRIBUTION.txt`). Educational prototype — not for clinical use.
+3D models: **Z-Anatomy** (based on BodyParts3D, © DBCLS), **CC BY-SA 4.0**. The derived `head.glb` is shared under CC BY-SA 4.0
+(see `public/models/ATTRIBUTION.txt`). The viewer originates from the **human-atlas-face** prototype. Recordings that show the atlas
+carry the credit line automatically. Dependency licences: `THIRD_PARTY_LICENSES.md`.
+Educational tool — not for clinical use. Surgical drawings are didactic tools defined by the professor, not validated clinical predictions.
+
+## Privacy (LGPD)
+No automatic capture, upload or publication. Camera/microphone/tab capture only after explicit user action and browser permission.
+Clinical images and surgical videos must never be committed to this public repository; they live only in the browser's local storage.
+Settings → "Excluir todos os dados locais" removes everything.

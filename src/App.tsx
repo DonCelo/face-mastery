@@ -35,7 +35,7 @@ function Eye({ on }: { on: boolean }) {
   )
 }
 
-function LayerPanel({ onClose }: { onClose?: () => void }) {
+export function LayerPanel({ onClose }: { onClose?: () => void }) {
   const layers = useAtlas((s) => s.layers)
   const meshes = useAtlas((s) => s.meshes)
   const hidden = useAtlas((s) => s.hidden)
@@ -146,7 +146,7 @@ function Row({ k, v }: { k: string; v?: string }) {
   )
 }
 
-function InfoPanel() {
+export function InfoPanel() {
   const selected = useAtlas((s) => s.selected)
   const meshes = useAtlas((s) => s.meshes)
   const isolated = useAtlas((s) => s.isolated)
@@ -231,7 +231,7 @@ function InfoPanel() {
   )
 }
 
-function Search() {
+export function Search() {
   const meshes = useAtlas((s) => s.meshes)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
