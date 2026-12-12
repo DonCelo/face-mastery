@@ -188,6 +188,8 @@ test('AI draft: generate via the secure proxy, insert into the script and the te
   expect(sent).not.toHaveProperty('notes')
   await page.getByTestId('ai-insert-replace').click()
   await expect(page.getByTestId('script-editor')).toHaveValue(/REVISÃO OBRIGATÓRIA[\s\S]*\[SUGESTÃO IA\] Fim\./)
+  // the toast appears only after the script is written to IndexedDB; a full navigation before that would drop the write
+  await expect(page.getByText('Rascunho inserido')).toBeVisible()
   await page.goto('/studio/teleprompter?lesson=l03')
   await expect(page.getByTestId('teleprompter')).toContainText('Texto de teste da IA')
 })
