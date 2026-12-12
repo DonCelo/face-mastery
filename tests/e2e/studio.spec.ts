@@ -162,6 +162,33 @@ test('teleprompter is outside the recorded stage', async ({ page }) => {
   expect(inside).toBe(false)
 })
 
+test('structure search on the stage: Portuguese, synonyms, Alt+B, isolate, never inside the recording', async ({ page }) => {
+  await prepare(page)
+  await page.goto('/studio?lesson=l01&quality=lite')
+  await page.waitForFunction(() => (window as unknown as { __atlasReady?: boolean }).__atlasReady === true, null, { timeout: 60_000 })
+  const search = page.getByTestId('stage-search').getByRole('combobox', { name: 'Buscar estrutura anatômica' })
+  await expect(search).toBeVisible()
+  const inside = await page.getByTestId('stage').evaluate((stage) => !!stage.querySelector('[data-testid="structure-search"]'))
+  expect(inside).toBe(false)
+  // Alt+B focuses the search from anywhere in the studio
+  await page.locator('body').click({ position: { x: 5, y: 5 } })
+  await page.keyboard.press('Alt+B')
+  await expect(search).toBeFocused()
+  await page.keyboard.type('pe de galinha')
+  await expect(page.locator('[data-result="muscle.orbicularis_oculi_orbital"]')).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(page.getByTestId('search-current')).toHaveText('Músculo orbicular do olho (parte orbital)')
+  await expect(search).not.toBeFocused()
+  // Shift+Enter isolates; "Mostrar tudo" brings everything back
+  await search.fill('masseter')
+  await page.keyboard.press('Shift+Enter')
+  await expect(page.getByTestId('search-current')).toContainText('masseter')
+  await page.getByRole('button', { name: 'Mostrar tudo' }).click()
+  await expect(page.getByRole('button', { name: 'Isolar', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Limpar' }).click()
+  await expect(page.getByTestId('search-current')).toHaveCount(0)
+})
+
 test('original atlas still works after using the studio', async ({ page }) => {
   await page.goto('/studio/dashboard')
   await page.goto('/')

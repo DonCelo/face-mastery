@@ -15,6 +15,7 @@ import { useSettings, parseResolution } from '../stores/settingsStore'
 import { useAtlas } from '../store'
 import { useAnatomyPresets, useCourse, useLesson, useMediaLibrary } from '../hooks/data'
 import { useShortcuts } from '../hooks/useShortcuts'
+import { StructureSearch, type StructureSearchHandle } from './StructureSearch'
 import { useScript } from '../course/scripts/useScript'
 import { defaultSceneConfig, sceneForFormat, SCENES, SCENE_BY_ID, layoutFor } from './scenes/scenes'
 import { persistable } from './annotations/annotations'
@@ -243,7 +244,9 @@ export default function StudioPage() {
 
   const sceneIdx = SCENES.findIndex((s) => s.id === config.scene)
   const fullscreen = () => { const el = stageRef.current; if (!el) return; if (document.fullscreenElement) void document.exitFullscreen(); else void el.requestFullscreen() }
+  const searchRef = useRef<StructureSearchHandle>(null)
   useShortcuts({
+    search: () => searchRef.current?.focus(),
     record: () => (engine.state === 'idle' ? startWithCountdown() : undefined), pause: togglePause, stop: () => void stop(),
     camera: cam.toggle, mic: mic.toggleMute, draw: () => useStudio.getState().setDrawMode(!useStudio.getState().drawMode),
     undo: useStudio.getState().undo, redo: useStudio.getState().redo, clear: useStudio.getState().clear, fullscreen,
@@ -315,7 +318,8 @@ export default function StudioPage() {
 
         {/* center stage */}
         <section className="flex min-w-0 flex-1 flex-col items-center justify-center gap-2 overflow-hidden bg-[#070d16] p-3">
-          <div className="relative w-full max-w-[min(100%,calc((100vh-190px)*16/9))]">
+          {needs.includes('atlas') && <div data-testid="stage-search" className="w-full max-w-[min(100%,calc((100vh-232px)*16/9))]" title="Atalho: Alt+B. A busca fica fora do vídeo gravado."><StructureSearch ref={searchRef} /></div>}
+          <div className="relative w-full max-w-[min(100%,calc((100vh-232px)*16/9))]">
             <Stage width={W} height={H} camera={camEl} media={mediaEl} customBackground={config.background === 'custom' ? customBg : null} branding={branding} credit={credit} textValue={text} onCanvas={onCanvas} onAtlasContextLost={setCtxLost} stageRef={stageRef} />
             {countdown > 0 && <button onClick={cancelCountdown} className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 text-white" data-testid="countdown"><span className="text-8xl font-bold tabular-nums">{countdown}</span><span className="text-sm">clique para cancelar</span></button>}
             {!meshesReady && needs.includes('atlas') && <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs text-slate-300">Carregando atlas 3D…</div>}

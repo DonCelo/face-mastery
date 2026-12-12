@@ -1,16 +1,16 @@
 import { create } from 'zustand'
 
 export type ShortcutAction =
-  | 'record' | 'pause' | 'stop' | 'camera' | 'mic' | 'draw' | 'undo' | 'redo' | 'clear' | 'fullscreen' | 'teleprompter' | 'nextScene' | 'prevScene'
+  | 'record' | 'pause' | 'stop' | 'camera' | 'mic' | 'draw' | 'undo' | 'redo' | 'clear' | 'fullscreen' | 'teleprompter' | 'nextScene' | 'prevScene' | 'search'
 export const SHORTCUT_LABEL: Record<ShortcutAction, string> = {
   record: 'Iniciar gravação', pause: 'Pausar / retomar', stop: 'Encerrar gravação', camera: 'Alternar câmera', mic: 'Silenciar microfone',
   draw: 'Ativar desenho', undo: 'Desfazer', redo: 'Refazer', clear: 'Limpar anotações', fullscreen: 'Tela cheia', teleprompter: 'Teleprompter',
-  nextScene: 'Próxima cena', prevScene: 'Cena anterior',
+  nextScene: 'Próxima cena', prevScene: 'Cena anterior', search: 'Buscar estrutura',
 }
 /** combos avoid common browser shortcuts (no Ctrl/Cmd + letter except undo/redo inside the stage) */
 export const DEFAULT_SHORTCUTS: Record<ShortcutAction, string> = {
   record: 'Alt+R', pause: 'Alt+P', stop: 'Alt+S', camera: 'Alt+C', mic: 'Alt+M', draw: 'Alt+D', undo: 'Mod+Z', redo: 'Mod+Shift+Z',
-  clear: 'Alt+X', fullscreen: 'Alt+F', teleprompter: 'Alt+T', nextScene: 'Alt+ArrowRight', prevScene: 'Alt+ArrowLeft',
+  clear: 'Alt+X', fullscreen: 'Alt+F', teleprompter: 'Alt+T', nextScene: 'Alt+ArrowRight', prevScene: 'Alt+ArrowLeft', search: 'Alt+B',
 }
 
 export type Resolution = '1280x720' | '1920x1080' | '3840x2160'

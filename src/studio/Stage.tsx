@@ -7,10 +7,8 @@ import { layoutFor, clampRect } from './scenes/scenes'
 import { drawFrame, type Branding } from './compositor/compositor'
 import { hitTest } from './annotations/annotations'
 import { uid } from '../course/curriculum'
-import content from '../data/structures.json'
+import { ptName } from '../atlasSearch'
 import type { Annotation, Rect } from '../types/studio'
-
-const CONTENT = content as Record<string, { name: string }>
 
 export interface StageProps {
   width: number
@@ -62,7 +60,7 @@ export default function Stage({ width, height, camera, media, customBackground, 
       const atlas = useAtlas.getState()
       pruneLaser()
       const sel = atlas.selected ? atlas.meshes.find((m) => m.id === atlas.selected) : undefined
-      const label = sel ? `${CONTENT[sel.structureId]?.name ?? sel.structureId}${sel.side !== 'midline' ? (sel.side === 'left' ? ' (E)' : ' (D)') : ''}` : null
+      const label = sel ? `${ptName(sel.structureId)}${sel.side !== 'midline' ? (sel.side === 'left' ? ' (E)' : ' (D)') : ''}` : null
       const items = drawing.current ? [...st.history.present, drawing.current] : st.history.present
       drawFrame(ctx, c.width, c.height, { layout: L.layout, background: L.config.background, camera: L.config.camera, branding: L.branding, annotations: items, atlasLabel: label, credit: L.credit },
         { camera: L.camera, atlas: registry.canvas, media: L.media, customBackground: L.customBackground })
@@ -122,7 +120,7 @@ export default function Stage({ width, height, camera, media, customBackground, 
     <div ref={(el) => { stageBox.current = el; if (stageRef) stageRef.current = el }} className="studio-stage relative aspect-video w-full overflow-hidden rounded-xl bg-black shadow-2xl ring-1 ring-white/10" data-testid="stage">
       {/* live atlas (interactive) under the composition */}
       <div className="absolute" style={{ ...pct(lastAtlasRect.current), visibility: atlasRect ? 'visible' : 'hidden' }} aria-hidden={!atlasRect}>
-        <Viewer preserveDrawingBuffer onContextLost={onAtlasContextLost} />
+        <Viewer preserveDrawingBuffer ptLabels onContextLost={onAtlasContextLost} />
       </div>
       <canvas ref={canvasRef} width={width} height={height} className="pointer-events-none absolute inset-0 h-full w-full" data-testid="composition-canvas" aria-label="Composição da gravação" />
       {camRect && !camFull && !drawMode && (

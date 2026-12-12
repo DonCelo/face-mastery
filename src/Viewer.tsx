@@ -4,6 +4,7 @@ import { EffectComposer, N8AO, Outline, Vignette } from '@react-three/postproces
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
+import { ptName } from './atlasSearch'
 import { useAtlas, type MeshInfo, type ViewName, type Quality } from './store'
 import { LAYER_BY_ID, colorFor, type LayerId } from './layers'
 import { EXPRESSION_BY_ID } from './expressions'
@@ -242,7 +243,7 @@ function Model({ quality, onOutline }: { quality: Quality; onOutline: (o: THREE.
 }
 
 /** floating label with a leader line for the selected structure */
-function SelectionLabel() {
+function SelectionLabel({ pt = false }: { pt?: boolean }) {
   const selected = useAtlas((s) => s.selected)
   const meshes = useAtlas((s) => s.meshes)
   const group = useRef<THREE.Group>(null)
@@ -270,7 +271,7 @@ function SelectionLabel() {
       <group ref={group}>
         <Html center zIndexRange={[5, 0]} style={{ pointerEvents: 'none' }}>
           <div className="glass rounded-lg px-2.5 py-1 text-left whitespace-nowrap shadow-lg" style={{ borderColor: 'rgba(125,211,252,.45)' }}>
-            <div className="text-[12px] font-semibold text-white">{c?.name ?? info.structureId}{info.side !== 'midline' ? ` (${info.side === 'left' ? 'L' : 'R'})` : ''}</div>
+            <div className="text-[12px] font-semibold text-white">{pt ? ptName(info.structureId) : c?.name ?? info.structureId}{info.side !== 'midline' ? ` (${info.side === 'left' ? (pt ? 'E' : 'L') : pt ? 'D' : 'R'})` : ''}</div>
             <div className="text-[10px] text-sky-300/90 italic">{c?.latin}</div>
           </div>
         </Html>
@@ -355,10 +356,12 @@ function FpsProbe() {
 export interface ViewerProps {
   /** required when the canvas is read by the recording compositor (drawImage of a WebGL canvas) */
   preserveDrawingBuffer?: boolean
+  /** show the floating selection label in Portuguese (studio) */
+  ptLabels?: boolean
   onContextLost?: (lost: boolean) => void
 }
 
-export default function Viewer({ preserveDrawingBuffer = false, onContextLost }: ViewerProps = {}) {
+export default function Viewer({ preserveDrawingBuffer = false, onContextLost, ptLabels = false }: ViewerProps = {}) {
   const controls = useRef<OrbitControlsImpl | null>(null)
   const quality = useAtlas((s) => s.quality)
   const autoRotate = useAtlas((s) => s.autoRotate)
@@ -389,7 +392,7 @@ export default function Viewer({ preserveDrawingBuffer = false, onContextLost }:
         <Bvh firstHitOnly={false}>
           <Model key={quality} quality={quality} onOutline={setOutline} />
         </Bvh>
-        <SelectionLabel />
+        <SelectionLabel pt={ptLabels} />
       </Suspense>
       <OrbitControls ref={controls} makeDefault enableDamping dampingFactor={0.08} minDistance={0.12} maxDistance={2} rotateSpeed={0.8} autoRotate={autoRotate} autoRotateSpeed={0.7} />
       <CameraRig controls={controls} />
