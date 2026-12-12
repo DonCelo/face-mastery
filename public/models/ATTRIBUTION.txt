@@ -11,3 +11,7 @@ Changes made: selected head/neck structures only; world transforms applied; skin
 subdivided; meshes decimated; left/right parts kept separate; some parts merged (teeth, eyeball
 coats, auricle sub-regions); stable anatomical IDs stored in glTF node extras; Draco compression.
 This derived model is shared under the same licence (CC BY-SA 4.0).
+
+face_landmarker.task — MediaPipe Face Landmarker model (float16, v1), (c) Google LLC.
+Source: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+Licence: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). Unmodified. Used by the studio's X-ray mode.

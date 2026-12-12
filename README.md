@@ -47,6 +47,13 @@ Legacy links `?studio=1` and `?teleprompter=1` redirect to the new routes.
 See `docs/anatomy-inventory.md` (`npm run inventory`) for the mesh inventory and the gap analysis (SMAS, fat compartments,
 retaining ligaments, fasciae, spaces, planes and danger zones are **absent** and are not simulated).
 
+## X-ray mode (Raio-X)
+Studio → right panel **Raio-X** (or `Alt+Y`): the atlas anatomy (bones, muscles, nerves, vessels, eyes, brain) follows the
+professor's face in the camera picture, with jaw opening, a dimmed-face veil, half-face reveals, a gold highlight of the structure
+selected in the atlas, manual fit sliders and an X-ray or solid look. The overlay is composed into the recording with the camera's
+crop, zoom and mirror. Face tracking runs locally (MediaPipe Face Landmarker 0.10.x, model and wasm served from this site, no
+telemetry); no video leaves the browser. Adapted from **X-Ray Mirror** by Hashem Al-Ghaili (MIT). Details: `docs/xray-mode.md`.
+
 ## Data
 - `public/models/head.glb` — ~410 meshes (327 with anatomy IDs, left/right separate, plus attachment markers), Draco (~3.4 MB).
 - `public/models/head-lite.glb` — simplified version for Lite quality (~2.0 MB).
@@ -91,10 +98,11 @@ Only the lesson plan and reference metadata are sent. Setup and key handling: `d
 ## Licence / attribution
 3D models: **Z-Anatomy** (based on BodyParts3D, © DBCLS), **CC BY-SA 4.0**. The derived `head.glb` is shared under CC BY-SA 4.0
 (see `public/models/ATTRIBUTION.txt`). The viewer originates from the **human-atlas-face** prototype. Recordings that show the atlas
-carry the credit line automatically. Dependency licences: `THIRD_PARTY_LICENSES.md`.
+carry the credit line automatically. The X-ray mode adapts **X-Ray Mirror** © 2026 Hashem Al-Ghaili (MIT) and uses
+**MediaPipe** (Apache-2.0). Dependency licences: `THIRD_PARTY_LICENSES.md`.
 Educational tool — not for clinical use. Surgical drawings are didactic tools defined by the professor, not validated clinical predictions.
 
 ## Privacy (LGPD)
-No automatic capture, upload or publication. AI drafts send only the lesson plan, and only when the professor clicks generate. Camera/microphone/tab capture only after explicit user action and browser permission.
+No automatic capture, upload or publication. AI drafts send only the lesson plan, and only when the professor clicks generate. Camera/microphone/tab capture only after explicit user action and browser permission. The X-ray face tracking runs on the device and sends nothing.
 Clinical images and surgical videos must never be committed to this public repository; they live only in the browser's local storage.
 Settings → "Excluir todos os dados locais" removes everything.
