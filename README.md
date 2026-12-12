@@ -73,7 +73,13 @@ npm run build:pages   # dist/ for https://<user>.github.io/face-mastery/
   route folder and to `404.html` so deep links work.
 - **Hostinger / Apache**: `npm run build` (or `BASE_PATH=/subfolder/ npm run build`) and upload `dist/` (includes `.htaccess` with
   SPA rewrite, HTTPS redirect and `.glb`/`.wasm` MIME types). Camera and microphone require HTTPS.
-- **Vercel**: `vercel.json` rewrites routes to `index.html`.
+- **Vercel**: `vercel.json` rewrites routes to `index.html` and hosts `api/lesson-script.ts`, the optional AI proxy
+  (`ANTHROPIC_API_KEY`, `STUDIO_ACCESS_TOKEN`, `ALLOWED_ORIGINS`). See `docs/ai-scripts.md`.
+
+## AI script drafts
+Lesson page → Script → "Rascunho com IA" drafts the spoken script with Claude in the 5-part template, tagged as draft with
+plan-derived vs. AI-suggested paragraphs, no generated references, and inserts it into the script and teleprompter.
+Only the lesson plan and reference metadata are sent. Setup and key handling: `docs/ai-scripts.md`.
 
 ## Pipeline (`pipeline/`)
 1. Download Z-Anatomy FBX files (https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX).
@@ -89,6 +95,6 @@ carry the credit line automatically. Dependency licences: `THIRD_PARTY_LICENSES.
 Educational tool — not for clinical use. Surgical drawings are didactic tools defined by the professor, not validated clinical predictions.
 
 ## Privacy (LGPD)
-No automatic capture, upload or publication. Camera/microphone/tab capture only after explicit user action and browser permission.
+No automatic capture, upload or publication. AI drafts send only the lesson plan, and only when the professor clicks generate. Camera/microphone/tab capture only after explicit user action and browser permission.
 Clinical images and surgical videos must never be committed to this public repository; they live only in the browser's local storage.
 Settings → "Excluir todos os dados locais" removes everything.

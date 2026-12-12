@@ -6,6 +6,7 @@ import { useAnatomyPresets, useLesson, useMediaLibrary, useRecordingStorage, use
 import { useCourseStore } from '../stores/courseStore'
 import { useScript } from './scripts/useScript'
 import { PEDAGOGICAL_TEMPLATE } from './scripts/templates'
+import AiDraftPanel from './scripts/AiDraftPanel'
 import { listScriptVersions, saveReference, deletePreset } from '../services/repository'
 import { emit } from '../services/bus'
 import { formatClock, formatMinutes } from './curriculum'
@@ -81,6 +82,7 @@ export default function LessonPage() {
         )}
         {tab === 'Script' && (
           <div className="grid gap-4 xl:grid-cols-[1fr_280px]">
+            <div className="flex min-w-0 flex-col gap-4">
             <Card title="Roteiro" actions={<>
               <select aria-label="Idioma do roteiro" className={inputCls} value={lang} onChange={(e) => setLang(e.target.value as Language)}>{LANGUAGES.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select>
               <span className="text-[11px] text-slate-500" data-testid="script-state">{script.state === 'saving' ? 'Salvando…' : script.state === 'saved' ? `Salvo · v${script.version}` : script.version ? `v${script.version}` : 'Novo'}</span>
@@ -93,6 +95,14 @@ export default function LessonPage() {
                 <Button onClick={() => openTeleprompterWindow(lesson.id)}>Abrir teleprompter</Button>
               </div>
             </Card>
+            <AiDraftPanel lesson={lesson} module={module} number={number ?? 0} references={lessonRefs} language={lang} current={script.content}
+              apply={async (text) => {
+                if (script.content.trim()) await script.saveNow(true)
+                script.update(text)
+                await script.saveNow(true)
+                if (lesson.status === 'not_started') st.setStatus(lesson.id, 'drafting')
+              }} />
+            </div>
             <Card title="Histórico de versões" actions={<button className="text-xs text-[#D7B77C] underline" onClick={() => void listScriptVersions(lesson.id, lang).then(setVersions)}>Carregar</button>}>
               {versions === null ? <p className="text-xs text-slate-500">Clique em carregar.</p> : !versions.length ? <p className="text-xs text-slate-500">Sem versões salvas.</p> : (
                 <ul className="flex flex-col gap-1 text-xs">{versions.map((v) => <li key={v.id} className="flex items-center gap-2"><span className="flex-1">v{v.version} · {new Date(v.savedAt).toLocaleString('pt-BR')}</span><button className="text-[#D7B77C] underline" onClick={() => script.update(v.content)}>Restaurar</button></li>)}</ul>

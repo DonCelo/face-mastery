@@ -1,6 +1,7 @@
 {
+  "functions": { "api/lesson-script.ts": { "maxDuration": 300 } },
   "rewrites": [
-    { "source": "/((?!models/|draco/|assets/).*)", "destination": "/index.html" }
+    { "source": "/((?!models/|draco/|assets/|api/).*)", "destination": "/index.html" }
   ],
   "headers": [
     { "source": "/models/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }] },
