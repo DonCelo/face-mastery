@@ -5,6 +5,7 @@ import { useAtlas, type MeshInfo, type ViewName } from './store'
 import { LAYERS, LAYER_BY_ID, colorFor } from './layers'
 import content from './data/structures.json'
 import { EXPRESSIONS, EXPRESSION_BY_ID } from './expressions'
+import { matchingStructureIds } from './atlasSearch'
 
 interface Entry { name: string; latin: string; group: string; summary: string; origin?: string; insertion?: string; innervation?: string; action?: string; fibres?: string; supplies?: string; blood?: string; nerveSupply?: string; clinical?: string }
 const CONTENT = content as Record<string, Entry>
@@ -236,11 +237,11 @@ export function Search() {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const results = useMemo(() => {
-    const t = q.trim().toLowerCase()
-    if (!t) return []
+    // ranked match on English, Latin and Portuguese names + synonyms, accent-insensitive
+    const rank = new Map(matchingStructureIds(q, meshes).map((id, i) => [id, i]))
     return meshes
-      .filter((m) => { const c = CONTENT[m.structureId]; return `${c?.name} ${c?.latin} ${c?.group}`.toLowerCase().includes(t) })
-      .sort((a, b) => displayName(a).localeCompare(displayName(b)))
+      .filter((m) => rank.has(m.structureId))
+      .sort((a, b) => rank.get(a.structureId)! - rank.get(b.structureId)! || displayName(a).localeCompare(displayName(b)))
       .slice(0, 12)
   }, [q, meshes])
   const pick = (m: MeshInfo) => {

@@ -4,7 +4,8 @@ import { useStudio } from '../stores/studioStore'
 import { SCENES } from './scenes/scenes'
 import { snapToCorner, FLOAT_CAMERA, layoutFor } from './scenes/scenes'
 import type { AnatomyPreset, AnnotationTool, AssetMeta, BackgroundId, CameraShape } from '../types/studio'
-import { LayerPanel, Search } from '../App'
+import { LayerPanel } from '../App'
+import { StructureSearch } from './StructureSearch'
 import { inputCls, Pending } from '../components/ui'
 import type { DeviceInfo, DeviceStatus } from './camera/useCamera'
 
@@ -139,7 +140,7 @@ export function AnatomyPanel({ presets, onApply, onSave, missing }: { presets: A
   const [name, setName] = useState('')
   return (
     <div className="flex flex-col gap-2.5 text-xs">
-      <Search />
+      <StructureSearch compact />
       <div className={sec}>Presets da aula</div>
       {!presets.length && <p className="text-slate-500">Nenhum preset para esta aula.</p>}
       {presets.map((p) => (
