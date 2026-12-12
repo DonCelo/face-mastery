@@ -54,7 +54,7 @@ export default function TeleprompterPage() {
             <textarea aria-label="Roteiro" className="scroll-thin min-h-0 flex-1 resize-none rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-sm leading-relaxed text-slate-100 outline-none focus:border-[#D7B77C]/50" value={content} onChange={(e) => update(e.target.value)} placeholder="Cole ou escreva o roteiro da aula…" />
           </div>
         )}
-        <div className="min-h-0 min-w-0 flex-1"><Teleprompter text={content || '(roteiro vazio)'} /></div>
+        <div className="min-h-0 min-w-0 flex-1"><Teleprompter text={content || '(roteiro vazio)'} lang={lang} /></div>
       </div>
     </div>
   )
