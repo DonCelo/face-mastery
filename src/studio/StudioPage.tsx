@@ -15,6 +15,8 @@ import { useSettings, parseResolution } from '../stores/settingsStore'
 import { useAtlas } from '../store'
 import { useAnatomyPresets, useCourse, useLesson, useMediaLibrary } from '../hooks/data'
 import { useShortcuts } from '../hooks/useShortcuts'
+import { XrayPanel } from './xray/XrayPanel'
+import { useXray } from '../stores/xrayStore'
 import { useScript } from '../course/scripts/useScript'
 import { defaultSceneConfig, sceneForFormat, SCENES, SCENE_BY_ID, layoutFor } from './scenes/scenes'
 import { persistable } from './annotations/annotations'
@@ -31,9 +33,9 @@ import type { AnatomyPreset, RecordingMeta } from '../types/studio'
 import type { Branding } from './compositor/compositor'
 
 type LeftTab = 'anatomy' | 'camera' | 'slides' | 'images' | 'videos' | 'papers' | 'whiteboard' | 'teleprompter' | 'scenes' | 'library'
-type RightTab = 'camera' | 'layers' | 'scene' | 'annotations' | 'audio'
+type RightTab = 'camera' | 'xray' | 'layers' | 'scene' | 'annotations' | 'audio'
 const LEFT: [LeftTab, string][] = [['anatomy', 'Anatomy 3D'], ['camera', 'Camera'], ['slides', 'Slides'], ['images', 'Images'], ['videos', 'Videos'], ['papers', 'Scientific Papers'], ['whiteboard', 'Whiteboard'], ['teleprompter', 'Teleprompter'], ['scenes', 'Scenes'], ['library', 'Media Library']]
-const RIGHT: [RightTab, string][] = [['camera', 'Câmera'], ['layers', 'Camadas'], ['scene', 'Cena'], ['annotations', 'Anotações'], ['audio', 'Áudio']]
+const RIGHT: [RightTab, string][] = [['camera', 'Câmera'], ['xray', 'Raio-X'], ['layers', 'Camadas'], ['scene', 'Cena'], ['annotations', 'Anotações'], ['audio', 'Áudio']]
 
 function useImage(src: string | null) {
   const [img, setImg] = useState<HTMLImageElement | null>(null)
@@ -63,6 +65,8 @@ export default function StudioPage() {
 
   const config = useStudio((s) => s.config)
   const drawMode = useStudio((s) => s.drawMode)
+  const xrayOn = useXray((s) => s.enabled)
+  const xrayStatus = useXray((s) => s.status)
   const [left, setLeft] = useState<LeftTab>('anatomy')
   const [right, setRight] = useState<RightTab>('camera')
   const [text, setText] = useState('')
@@ -247,7 +251,7 @@ export default function StudioPage() {
     record: () => (engine.state === 'idle' ? startWithCountdown() : undefined), pause: togglePause, stop: () => void stop(),
     camera: cam.toggle, mic: mic.toggleMute, draw: () => useStudio.getState().setDrawMode(!useStudio.getState().drawMode),
     undo: useStudio.getState().undo, redo: useStudio.getState().redo, clear: useStudio.getState().clear, fullscreen,
-    teleprompter: () => openTeleprompterWindow(lessonId),
+    teleprompter: () => openTeleprompterWindow(lessonId), xray: () => useXray.getState().toggle(),
     nextScene: () => useStudio.getState().setScene(SCENES[(sceneIdx + 1) % SCENES.length].id), prevScene: () => useStudio.getState().setScene(SCENES[(sceneIdx - 1 + SCENES.length) % SCENES.length].id),
   })
 
@@ -272,6 +276,7 @@ export default function StudioPage() {
           <span className="font-mono text-sm tabular-nums" data-testid="rec-timer">{formatClock(elapsed)}</span>
           <span className="rounded bg-white/5 px-1.5 py-0.5 text-[11px] text-slate-300" title="Resolução da composição gravada">{W}×{H} · {settings.frameRate} fps · {mime?.includes('mp4') ? 'MP4' : 'WebM'}</span>
           {pill(cam.status === 'on', cam.status === 'on' ? 'Câmera' : cam.status === 'error' ? 'Câmera: erro' : cam.status === 'disconnected' ? 'Câmera desconectada' : 'Câmera off')}
+          {xrayOn && pill(xrayStatus === 'tracking', xrayStatus === 'tracking' ? 'Raio-X' : 'Raio-X: procurando rosto')}
           {pill(mic.status === 'on' && !mic.muted, mic.status === 'on' ? (mic.muted ? 'Mic mudo' : 'Mic') : 'Mic off')}
           <Link to="/studio/settings" className="rounded-lg px-2 py-1 text-slate-400 hover:bg-white/5" title="Configurações">⚙</Link>
         </div>
@@ -330,6 +335,7 @@ export default function StudioPage() {
           <nav className="flex flex-wrap gap-1 border-b border-white/[0.06] p-2" aria-label="Propriedades">{RIGHT.map(([id, l]) => <button key={id} onClick={() => setRight(id)} className={tabBtn(right === id)}>{l}</button>)}</nav>
           <div className="p-3">
             {right === 'camera' && <CameraPanel devices={cam.devices} deviceId={cam.deviceId} status={cam.status} actual={cam.actual} onChoose={cam.choose} onToggle={cam.toggle} />}
+            {right === 'xray' && <XrayPanel cameraOn={cam.status === 'on'} />}
             {right === 'layers' && <LayersPanel />}
             {right === 'scene' && <ScenePropsPanel credit={credit} onCredit={setCredit} />}
             {right === 'annotations' && <AnnotationPanel text={text} onText={setText} />}

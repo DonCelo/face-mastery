@@ -3,6 +3,8 @@ import type { PointerEvent as RPE } from 'react'
 import Viewer, { registry } from '../Viewer'
 import { useAtlas } from '../store'
 import { useStudio, pruneLaser } from '../stores/studioStore'
+import { useXray } from '../stores/xrayStore'
+import { useXrayEngine } from './xray/useXrayEngine'
 import { layoutFor, clampRect } from './scenes/scenes'
 import { drawFrame, type Branding } from './compositor/compositor'
 import { hitTest } from './annotations/annotations'
@@ -48,6 +50,7 @@ export default function Stage({ width, height, camera, media, customBackground, 
   if (atlasRect) lastAtlasRect.current = atlasRect
 
   useEffect(() => { onCanvas(canvasRef.current); return () => onCanvas(null) }, [onCanvas])
+  const xrayEngine = useXrayEngine()
 
   // compositor loop
   useEffect(() => {
@@ -64,12 +67,23 @@ export default function Stage({ width, height, camera, media, customBackground, 
       const sel = atlas.selected ? atlas.meshes.find((m) => m.id === atlas.selected) : undefined
       const label = sel ? `${CONTENT[sel.structureId]?.name ?? sel.structureId}${sel.side !== 'midline' ? (sel.side === 'left' ? ' (E)' : ' (D)') : ''}` : null
       const items = drawing.current ? [...st.history.present, drawing.current] : st.history.present
+      // X-ray: track the face in the current camera frame and redraw the anatomy over it
+      let xray: HTMLCanvasElement | null = null
+      const xe = xrayEngine.current
+      if (xe && L.camera && L.layout.sources.some((s) => s.kind === 'camera')) {
+        const xs = useXray.getState()
+        const ids = [...(atlas.selected ? [atlas.selected] : []), ...(atlas.highlight ?? [])]
+        const found = xe.process(L.camera, xs.settings, ids)
+        if (found) xray = xe.canvas
+        const status = found ? 'tracking' : 'searching'
+        if (xs.status !== status && xs.enabled) xs.setStatus(status)
+      }
       drawFrame(ctx, c.width, c.height, { layout: L.layout, background: L.config.background, camera: L.config.camera, branding: L.branding, annotations: items, atlasLabel: label, credit: L.credit },
-        { camera: L.camera, atlas: registry.canvas, media: L.media, customBackground: L.customBackground })
+        { camera: L.camera, atlas: registry.canvas, media: L.media, customBackground: L.customBackground, xray })
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [width, height])
+  }, [width, height, xrayEngine])
 
   const norm = (e: RPE<HTMLElement>): [number, number] => {
     const r = e.currentTarget.getBoundingClientRect()

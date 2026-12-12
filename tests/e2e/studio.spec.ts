@@ -239,3 +239,26 @@ test('teleprompter follows the voice (simulated speech recognition)', async ({ p
   await page.getByRole('button', { name: /Pausar/ }).click()
   await expect(page.getByTestId('voice-status')).toHaveCount(0)
 })
+
+test('X-ray mode: face tracker and atlas load from this site, overlay follows the camera', async ({ page }) => {
+  const external: string[] = []
+  page.on('request', (r) => { const u = new URL(r.url()); if (!['localhost', '127.0.0.1'].includes(u.hostname) && u.protocol.startsWith('http')) external.push(r.url()) })
+  page.on('pageerror', (e) => console.log('[pageerror]', e.message))
+  await prepare(page)
+  await page.goto('/studio?lesson=l01&quality=lite')
+  await page.waitForFunction(() => (window as unknown as { __atlasReady?: boolean }).__atlasReady === true, null, { timeout: 60_000 })
+  await page.getByTestId('camera-toggle').click()
+  await expect(page.getByTestId('camera-toggle')).toHaveText('Camera On')
+  await page.getByRole('button', { name: 'Raio-X', exact: true }).click()
+  await expect(page.getByTestId('xray-status')).toHaveText('Desligado')
+  // shortcut toggles the mode
+  await page.keyboard.press('Alt+Y')
+  // the simulated camera shows no face: the engine is up and searching
+  await expect(page.getByTestId('xray-status')).toHaveText('Procurando o rosto na câmera…', { timeout: 120_000 })
+  await expect(page.getByTestId('xray-toggle')).toHaveText('Desativar Raio-X')
+  await page.locator('[data-xray-layer="nerves"]').check()
+  await page.getByTestId('xray-toggle').click()
+  await expect(page.getByTestId('xray-status')).toHaveText('Desligado')
+  // video never leaves the browser and nothing is fetched from a CDN
+  expect(external).toEqual([])
+})

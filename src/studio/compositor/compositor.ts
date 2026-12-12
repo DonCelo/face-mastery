@@ -21,6 +21,8 @@ export interface FrameSources {
   atlas: HTMLCanvasElement | null
   media: HTMLImageElement | HTMLVideoElement | null
   customBackground: HTMLImageElement | null
+  /** X-ray overlay rendered at the camera's aspect ratio (null when the mode is off or no face is tracked) */
+  xray?: HTMLCanvasElement | null
 }
 
 export interface FrameState {
@@ -134,6 +136,8 @@ export function drawFrame(ctx: CanvasRenderingContext2D, W: number, H: number, s
       const box = shapePath(ctx, st.camera, r.x, r.y, r.w, r.h, full)
       ctx.clip()
       drawCover(ctx, v, v.videoWidth, v.videoHeight, box.x, box.y, box.w, box.h, st.camera.zoom, st.camera.mirror)
+      // same crop, zoom and mirror as the picture, so the anatomy stays on the face
+      if (src.xray && src.xray.width > 2) { drawCover(ctx, src.xray, src.xray.width, src.xray.height, box.x, box.y, box.w, box.h, st.camera.zoom, st.camera.mirror); atlasShown = true }
       ctx.restore()
       if (st.camera.frame && !full) { ctx.save(); ctx.strokeStyle = PALETTE.gold; ctx.lineWidth = 3 * s; shapePath(ctx, st.camera, r.x, r.y, r.w, r.h, full); ctx.stroke(); ctx.restore() }
       if (st.camera.showName && st.branding.show) nameplate(ctx, st.branding, box.x, box.y + box.h, box.w, s, full)

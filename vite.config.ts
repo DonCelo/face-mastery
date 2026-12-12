@@ -2,7 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vitest/config'
 import { copyFileSync, mkdirSync, existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 
 /**
  * BASE_PATH: '/' for Vercel / root hosting, '/face-mastery/' for GitHub Pages (set by the deploy workflow),
@@ -25,6 +25,8 @@ export default defineConfig({
       copyFileSync(index, 'dist/404.html')
     },
   }],
+  // MediaPipe's wasm files are not in its package exports: alias the folder so they are bundled and served from this site
+  resolve: { alias: { 'mediapipe-wasm': resolve(import.meta.dirname, 'node_modules/@mediapipe/tasks-vision/wasm') } },
   build: { chunkSizeWarningLimit: 2000 },
   test: {
     environment: 'jsdom',

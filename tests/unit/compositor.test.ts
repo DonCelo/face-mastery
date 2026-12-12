@@ -35,6 +35,15 @@ describe('recording compositor', () => {
     expect(texts.some((t) => t.includes('Aula 01'))).toBe(true)
     expect(texts).toContain('Platysma (E)')
   })
+  it('draws the X-ray overlay over the camera, after the picture, and credits the anatomy', () => {
+    const { ctx, calls } = fakeCtx()
+    const cam = video(); Object.defineProperty(cam, 'videoWidth', { value: 1280 }); Object.defineProperty(cam, 'videoHeight', { value: 720 })
+    const xray = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 })
+    drawFrame(ctx, 1920, 1080, { layout: layoutFor('presenter', { split: 0.25, cameraRects: {} }), background: 'navy_studio', camera: DEFAULT_CAMERA, branding, annotations: [], atlasLabel: null, credit: true }, { camera: cam, atlas: null, media: null, customBackground: null, xray })
+    const drawn = calls.filter((c) => c.fn === 'drawImage').map((c) => c.args[0])
+    expect(drawn.indexOf(xray)).toBeGreaterThan(drawn.indexOf(cam))
+    expect(calls.filter((c) => c.fn === 'fillText').map((c) => String(c.args[0]))).toContain(ATLAS_CREDIT)
+  })
   it('teleprompter privacy: script text never reaches the composition', () => {
     const { ctx, calls } = fakeCtx()
     const SECRET = 'TEXTO PRIVADO DO TELEPROMPTER'
