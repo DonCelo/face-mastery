@@ -10,6 +10,7 @@ import { comboFromEvent } from '../hooks/useShortcuts'
 import { toast } from '../components/toast'
 import { useObjectUrl } from '../hooks/data'
 import { ATLAS_CREDIT } from '../studio/compositor/compositor'
+import AiSettingsCard from './AiSettingsCard'
 
 const MAX_LOGO = 400 * 1024
 
@@ -101,8 +102,9 @@ export default function SettingsPage() {
             <li>Dependências de software: ver THIRD_PARTY_LICENSES.md no repositório.</li>
           </ul>
         </Card>
+        <AiSettingsCard />
         <Card title="Privacidade e dados locais">
-          <p className="text-xs text-slate-400">Tudo (currículo, roteiros, gravações, materiais) fica somente neste navegador. Não há upload, captura ou publicação automática. Exporte suas gravações antes de limpar os dados.</p>
+          <p className="text-xs text-slate-400">Tudo (currículo, roteiros, gravações, materiais) fica somente neste navegador. Não há upload, captura ou publicação automática. A única exceção é a geração de rascunhos com IA, que envia apenas o plano da aula, e só quando você clica em gerar. Exporte suas gravações antes de limpar os dados.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <input className={inputCls} placeholder='Digite "EXCLUIR" para confirmar' value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
             <Button variant="danger" disabled={confirmText !== 'EXCLUIR'} onClick={async () => { await resetDB(); reset(); localStorage.clear(); toast('Dados locais excluídos.', 'success'); setTimeout(() => window.location.reload(), 600) }}>Excluir todos os dados locais</Button>

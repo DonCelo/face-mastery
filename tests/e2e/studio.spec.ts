@@ -168,3 +168,26 @@ test('original atlas still works after using the studio', async ({ page }) => {
   await page.waitForFunction(() => (window as unknown as { __atlasReady?: boolean }).__atlasReady === true, null, { timeout: 60_000 })
   await page.getByRole('button', { name: 'Front' }).click()
 })
+
+test('AI draft: generate via the secure proxy, insert into the script and the teleprompter', async ({ page }) => {
+  await prepare(page)
+  await page.addInitScript(() => localStorage.setItem('mastery-face:ai', JSON.stringify({ mode: 'proxy', proxyUrl: 'https://ai.test/api/lesson-script', accessToken: 'segredo' })))
+  let sent: Record<string, unknown> = {}
+  await page.route('https://ai.test/api/lesson-script', async (route) => {
+    expect(route.request().headers()['authorization']).toBe('Bearer segredo')
+    sent = route.request().postDataJSON()
+    const lines = [{ t: 'text', v: '# INTRODUÇÃO\n[PLANO DA AULA] Texto de teste da IA.\n' }, { t: 'text', v: '# CONCLUSÃO\n[SUGESTÃO IA] Fim.' }, { t: 'done', stop: 'end_turn', model: 'claude-opus-5-5' }]
+    await route.fulfill({ status: 200, headers: { 'content-type': 'application/x-ndjson', 'access-control-allow-origin': '*' }, body: lines.map((l) => JSON.stringify(l)).join('\n') + '\n' })
+  })
+  await page.goto('/studio/course/lesson/l03')
+  await page.getByRole('tab', { name: 'Script' }).click()
+  await page.getByTestId('ai-instructions').fill('tom direto')
+  await page.getByTestId('ai-generate').click()
+  await expect(page.getByTestId('ai-draft')).toHaveValue(/RASCUNHO GERADO POR IA[\s\S]*Texto de teste da IA/)
+  expect(JSON.stringify(sent)).toContain('tom direto')
+  expect(sent).not.toHaveProperty('notes')
+  await page.getByTestId('ai-insert-replace').click()
+  await expect(page.getByTestId('script-editor')).toHaveValue(/REVISÃO OBRIGATÓRIA[\s\S]*\[SUGESTÃO IA\] Fim\./)
+  await page.goto('/studio/teleprompter?lesson=l03')
+  await expect(page.getByTestId('teleprompter')).toContainText('Texto de teste da IA')
+})
