@@ -193,3 +193,49 @@ test('AI draft: generate via the secure proxy, insert into the script and the te
   await page.goto('/studio/teleprompter?lesson=l03')
   await expect(page.getByTestId('teleprompter')).toContainText('Texto de teste da IA')
 })
+
+test('teleprompter follows the voice (simulated speech recognition)', async ({ page }) => {
+  await prepare(page)
+  // fake Web Speech API: window.__speak(text) delivers a final result to the running recognizer
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>
+    class FakeSR {
+      lang = ''; continuous = false; interimResults = false; maxAlternatives = 1
+      onresult: ((e: unknown) => void) | null = null; onerror: unknown = null; onend: (() => void) | null = null
+      start() { w.__sr = this; w.__srLang = this.lang }
+      stop() { this.onend?.() }
+      abort() { w.__sr = null }
+    }
+    w.webkitSpeechRecognition = FakeSR
+    w.SpeechRecognition = FakeSR
+    w.__speak = (text: string) => {
+      const sr = w.__sr as FakeSR | null
+      sr?.onresult?.({ resultIndex: 0, results: { length: 1, 0: Object.assign([{ transcript: text }], { isFinal: true }) } })
+    }
+  })
+  await page.goto('/studio/teleprompter?lesson=l05')
+  const lines = Array.from({ length: 40 }, (_, i) => `Linha número ${i + 1} fala do músculo ${['frontal', 'temporal', 'masseter', 'bucinador', 'zigomático'][i % 5]} e da camada ${i + 1}.`)
+  await page.getByLabel('Roteiro', { exact: true }).fill(lines.join('\n'))
+  await page.getByLabel('Modo de rolagem').selectOption('voice')
+  await page.getByRole('button', { name: /Seguir voz/ }).click()
+  await expect(page.getByTestId('voice-status')).toContainText('Ouvindo')
+  expect(await page.evaluate(() => (window as unknown as { __srLang: string }).__srLang)).toBe('pt-BR')
+  const box = page.getByTestId('teleprompter').locator('.overflow-y-auto')
+  expect(await box.evaluate((el) => el.scrollTop)).toBeLessThan(100) // starts at the top
+  // read the first 20 lines aloud
+  for (let i = 0; i < 20; i++) await page.evaluate((t) => (window as unknown as { __speak: (s: string) => void }).__speak(t), lines[i])
+  // line 21 is now on the reading guide
+  await expect.poll(async () => box.evaluate((el) => {
+    const guide = el.getBoundingClientRect().top + el.clientHeight * 0.35
+    const p = el.querySelector('[data-line="20"]')!.getBoundingClientRect()
+    return Math.abs(p.top - guide) < p.height * 1.5
+  }), { timeout: 5000 }).toBe(true)
+  // off-script talk does not move it
+  await page.waitForTimeout(800) // let the easing settle
+  const before = await box.evaluate((el) => el.scrollTop)
+  await page.evaluate(() => (window as unknown as { __speak: (s: string) => void }).__speak('espera um pouco vou beber água'))
+  await page.waitForTimeout(500)
+  expect(Math.abs((await box.evaluate((el) => el.scrollTop)) - before)).toBeLessThan(2)
+  await page.getByRole('button', { name: /Pausar/ }).click()
+  await expect(page.getByTestId('voice-status')).toHaveCount(0)
+})
