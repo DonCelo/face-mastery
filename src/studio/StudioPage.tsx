@@ -23,6 +23,7 @@ import { applyAtlasPreset, captureAtlasPreset } from '../services/atlasPresets'
 import { detectCapabilities, mediaErrorMessage, supportedMime } from '../services/mediaCaps'
 import { findIncomplete, recoverRecording, getBlob, deleteRecording, probeVideo, putBlob, updateRecording } from '../services/recordingStorage'
 import { validateFile } from '../services/fileValidation'
+import { pdfToPngPages } from '../services/pdfToImages'
 import { emit } from '../services/bus'
 import { formatClock, formatMinutes } from '../course/curriculum'
 import { toast } from '../components/toast'
@@ -146,6 +147,27 @@ export default function StudioPage() {
     const a = await saveAsset({ lessonId: lesson.id, moduleId: lesson.moduleId, fileName: f.name, mimeType: v.mime, kind: v.kind, size: v.blob.size, tags: [], clinical: false }, v.blob)
     emit('assets')
     useStudio.getState().patch({ mediaAssetId: a.id })
+  }
+  /** slides/images tab: a PDF is split into one PNG asset per page so it can be shown on the stage */
+  const importSlides = async (f: File) => {
+    if (!lesson) return
+    if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { await importAsset(f); return }
+    const v = await validateFile(f)
+    if (!v.ok) { toast(v.reason, 'error'); return }
+    try {
+      const pages = await pdfToPngPages(f)
+      const base = f.name.replace(/\.pdf$/i, '')
+      let firstId: string | null = null
+      for (let i = 0; i < pages.length; i++) {
+        const a = await saveAsset({ lessonId: lesson.id, moduleId: lesson.moduleId, fileName: `${base} - p${String(i + 1).padStart(2, '0')}.png`, mimeType: 'image/png', kind: 'image', size: pages[i].size, tags: [], clinical: false }, pages[i])
+        firstId ??= a.id
+      }
+      emit('assets')
+      if (firstId) useStudio.getState().patch({ mediaAssetId: firstId })
+      toast(`PDF importado: ${pages.length} página(s) como slides`, 'success')
+    } catch {
+      toast('Não foi possível ler este PDF.', 'error')
+    }
   }
 
   /* ---------- custom background and logos ---------- */
@@ -295,7 +317,7 @@ export default function StudioPage() {
           <div className="p-3">
             {left === 'anatomy' && <AnatomyPanel presets={presets} onApply={applyPreset} onSave={(n) => void savePresetNow(n)} missing={presetMissing} />}
             {left === 'camera' && <CameraPanel devices={cam.devices} deviceId={cam.deviceId} status={cam.status} actual={cam.actual} onChoose={cam.choose} onToggle={cam.toggle} />}
-            {(left === 'slides' || left === 'images') && <MediaPanel assets={assets} kind="image" selected={config.mediaAssetId} onSelect={(id) => { useStudio.getState().patch({ mediaAssetId: id }); if (id && !needs.includes('media')) useStudio.getState().setScene(left === 'slides' ? 'presenter_slides' : 'clinical_case') }} onImport={(f) => void importAsset(f)} mediaEl={mediaEl} />}
+            {(left === 'slides' || left === 'images') && <MediaPanel assets={assets} kind="image" selected={config.mediaAssetId} onSelect={(id) => { useStudio.getState().patch({ mediaAssetId: id }); if (id && !needs.includes('media')) useStudio.getState().setScene(left === 'slides' ? 'presenter_slides' : 'clinical_case') }} onImport={(f) => void importSlides(f)} mediaEl={mediaEl} />}
             {left === 'videos' && <MediaPanel assets={assets} kind="video" selected={config.mediaAssetId} onSelect={(id) => { useStudio.getState().patch({ mediaAssetId: id }); if (id && !needs.includes('media')) useStudio.getState().setScene('presenter_video') }} onImport={(f) => void importAsset(f)} mediaEl={mediaEl} />}
             {left === 'papers' && <MediaPanel assets={assets} kind="pdf" selected={null} onSelect={() => {}} onImport={(f) => void importAsset(f)} mediaEl={null} />}
             {left === 'whiteboard' && <div className="flex flex-col gap-2 text-xs"><p className="text-slate-400">Cena Whiteboard ativa. Use as ferramentas de anotação à direita.</p><button className="rounded border border-white/10 py-1.5" onClick={() => { useStudio.getState().setDrawMode(true); setRight('annotations') }}>Abrir ferramentas de desenho</button></div>}
